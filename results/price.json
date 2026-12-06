@@ -1,0 +1,23 @@
+{
+  "fair_coupon_risk_free": 0.049722668638088885,
+  "fair_coupon_issuer": 0.05250042748876711,
+  "offered_coupon": 0.049,
+  "price_risk_free": 99.55777830662271,
+  "se_risk_free": 0.05608140424099386,
+  "price_issuer": 97.88804047884167,
+  "se_issuer": 0.0543960557573148,
+  "ci95_issuer": [
+    97.78142420955734,
+    97.994656748126
+  ],
+  "se_plain": 0.06162774193542726,
+  "variance_ratio_antithetic": 1.2835644790570258,
+  "margin_total": 2.111959521158326,
+  "funding_part": 1.6697378277810344,
+  "spread": 0.008,
+  "n_paths": 400000,
+  "p_called_early": 0.48375,
+  "expected_life_years": 3.066508125,
+  "p_capital_loss": 0.40591,
+  "mean_loss_given_loss": 62.19059861841653
+}
