@@ -85,23 +85,30 @@ def correlation_curve(product, mkt) -> dict:
     return {"rho": rhos.tolist(), "price": prices, "se": ses, "market_avg_corr": float(off.mean())}
 
 
-def spot_curve(product, mkt) -> dict:
-    b = Bumper(product, mkt, MC["n_paths"], MC["seed"])
-    levels = np.round(np.arange(0.5, 1.301, 0.05), 2)
-    name = mkt.names[int(np.argmax(mkt.vol))]
-    i = int(np.argmax(mkt.vol))
-    prices = [b.spot(i, lvl - 1.0).mean() for lvl in levels]
+def decomposition_chart(d: dict, margin: float) -> None:
+    legs = d["with_call"]
+    steps = [("Zero-coupon", legs["redemption"]), ("Coupons", legs["coupons"]), ("Short put", legs["put"])]
     fig, ax = plt.subplots(figsize=(7, 4), dpi=150)
-    ax.plot(100 * levels, prices, color=BLUE, linewidth=2)
-    ax.axvline(60, color=MUTED, linewidth=1, linestyle="--")
-    ax.annotate("protection barrier 60%", (60, min(prices)), xytext=(4, 0), textcoords="offset points",
-                color=MUTED, fontsize=9)
-    style(ax, f"Note price today vs {name} level, others unchanged",
-          f"{name} level, % of initial fixing", "price per 100 of notional")
+    level = 0.0
+    for x, (label, v) in enumerate(steps):
+        ax.bar(x, v, bottom=level, color=BLUE if v > 0 else ORANGE, width=0.6)
+        ax.annotate(f"{v:+.2f}", (x, max(level, level + v)), xytext=(0, 4), textcoords="offset points",
+                    ha="center", color=INK, fontsize=9)
+        level += v
+    for x, (label, v, color) in enumerate([("Note value", level, MUTED), ("Issuer margin", margin, ORANGE)], start=3):
+        bottom = 0.0 if label == "Note value" else level
+        ax.bar(x, v, bottom=bottom, color=color, width=0.6)
+        inside = label == "Note value"
+        ax.annotate(f"{v:.2f}", (x, bottom + v), xytext=(0, -14 if inside else 4), textcoords="offset points",
+                    ha="center", color="white" if inside else INK, fontsize=9)
+    ax.axhline(100, color=MUTED, linewidth=1, linestyle="--")
+    ax.annotate("issue price 100", (-0.3, 100), xytext=(0, 4), textcoords="offset points", color=MUTED, fontsize=9)
+    ax.set_xticks(range(5), [l for l, _ in steps] + ["Note value", "Issuer margin"])
+    style(ax, "What the investor's 100 buys", "", "per 100 of notional")
+    ax.set_ylim(0, 135)
     fig.tight_layout()
-    fig.savefig(FIGURES / "price_vs_spot.png")
+    fig.savefig(FIGURES / "decomposition.png")
     plt.close(fig)
-    return {"name": name, "level": levels.tolist(), "price": prices}
 
 
 def convergence(product, mkt) -> dict:
@@ -135,7 +142,8 @@ def main() -> None:
     g, t = greek_table(product, mkt)
     save("greeks", g, t)
     print(t)
-    curves = {"correlation": correlation_curve(product, mkt), "spot": spot_curve(product, mkt),
+    decomposition_chart(d, 100 - d["with_call"]["price"])
+    curves = {"correlation": correlation_curve(product, mkt),
               "convergence": convergence(product, mkt)}
     c = curves["correlation"]
     t = (f"Price at uniform correlation 0: {c['price'][0]:.2f}; at 0.5: {c['price'][10]:.2f}; "
