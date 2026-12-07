@@ -82,11 +82,14 @@ ${vega_total} per €100: the put he sold gets more expensive and the coupons le
 ${greeks_table}
 ## What this does not cover
 
+- **Why ${coupon_pa} and not the 10-14% banks show.** No input is wrong: it is three
+  loosely correlated stocks, BNP's ${bnp_div} dividend, 5 years of historical vol and a
+  60% barrier. Real notes cut the risk with lower barriers, a call level that steps down
+  and more correlated stocks, desks mark correlation above its history because they are
+  short it, and retail margins are bigger once the distributor is paid.
 - **Skew.** My vol is historical and flat. Real markets charge more for downside
-  protection, so the put the investor sells is probably too cheap here, and the coupon
-  too high. Local vol or Heston would fix that.
-- **Implied data.** There is no free implied vol or correlation on single European
-  stocks, so I used 5 years of history. BNP's ${bnp_div} dividend also weighs a lot.
+  protection, so the put the investor sells is too cheap here, which on its own would
+  push the coupon up, not down. Local vol or Heston is the next step.
 - **The bank's spread.** ${spread} is my assumption, not market data.
 - **Hedging.** I measure the bank's risks but do not hedge them. A delta-hedge backtest on
   real prices is the next step.
