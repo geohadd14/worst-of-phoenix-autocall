@@ -1,4 +1,4 @@
-# Phoenix autocall
+# Worst-of Phoenix autocall
 
 A 5-year note on the worst of TotalEnergies, BNP Paribas and Airbus, priced by Monte
 Carlo, to find out what a ${coupon_pa} a year coupon is paying for and how much of the
