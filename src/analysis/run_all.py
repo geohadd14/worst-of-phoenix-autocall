@@ -71,7 +71,11 @@ def main() -> None:
     price_note.main()
     risk.main()
     template = Template((ROOT / "docs" / "README.template.md").read_text())
-    (ROOT / "README.md").write_text(template.substitute(values()))
+    v = values()
+    (ROOT / "README.md").write_text(template.substitute(v))
+    (ROOT / "results" / "inputs.md").write_text(
+        "# Market inputs\n\n" + v["inputs_table"] + "\nCorrelation by calendar year:\n\n| Year | "
+        + v["corr_year_header"] + " |\n|---|---|---|---|\n" + v["corr_year_rows"])
     print("README written")
 
 
