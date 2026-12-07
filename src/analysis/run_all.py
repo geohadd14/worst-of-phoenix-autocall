@@ -5,6 +5,7 @@ from string import Template
 
 import price_note
 import risk
+import sensitivity
 from common import ROOT, load, pct
 
 
@@ -58,18 +59,22 @@ def values() -> dict:
         "var_ratio": f"{p['variance_ratio_antithetic']:.2f}",
         "corr0": eur(c["price"][0]), "corr95": eur(c["price"][-1]),
         "corr_sens": eur(g["corr"][0], 3, True), "vega_total": eur(-sum(v for v, _ in g["vega"])),
+        "vol_range": f"{100 * min(m['vol']):.0f}-{100 * max(m['vol']):.0f}%",
         "bnp_div": pct(m["div_yield"][m["names"].index("BNP Paribas")], 1),
         "greeks_table": greeks_table(g), "inputs_table": inputs_table(m),
         "corr_year_header": " | ".join(f"{m['names'][i]} / {m['names'][j]}" for i, j in pairs),
         "corr_year_rows": "".join(f"| {y} | " + " | ".join(f"{cy[i][j]:.2f}" for i, j in pairs) + " |\n"
                                   for y, cy in m["corr_by_year"].items()),
         "n_tests": str(count_tests()),
+        "sens": (ROOT / "results" / "sensitivity.md").read_text(),
+        "typical_pa": pct(load("sensitivity")["typical"], 1),
     }
 
 
 def main() -> None:
     price_note.main()
     risk.main()
+    sensitivity.main()
     template = Template((ROOT / "docs" / "README.template.md").read_text())
     v = values()
     (ROOT / "README.md").write_text(template.substitute(v))

@@ -53,7 +53,7 @@ when the note is called, so I price all three on the same paths and they add up:
 |---|---|---|
 | Zero-coupon bond: €100 back at the call date or after 5 years | ${zc} | ${zc_nc} |
 | Coupons: one digital option per quarter, with memory | ${cpn} | ${cpn_nc} |
-| Down-and-in put sold by the investor: the loss below 60% | ${put} | ${put_nc} |
+| European down-and-in put sold by the investor: the loss below 60% at maturity | ${put} | ${put_nc} |
 | **The note** | **${price}** | **${price_nc}** |
 
 The autocall alone is worth ${call_value} to the bank. It stops the note when all three
@@ -80,16 +80,22 @@ lower correlation makes the note cheaper, so the bank can show a bigger coupon.
 ${vega_total} per €100: the put he sold gets more expensive and the coupons less likely.
 
 ${greeks_table}
+**${coupon_pa} is my terms, not a market quote.** Banks show 10-14% on notes like this.
+No input is wrong: mine are riskier, with three loosely correlated stocks, BNP's
+${bnp_div} dividend, ${vol_range} historical vols and a 60% barrier. With more typical terms the
+same pricer gives ${typical_pa}:
+
+${sens}
+Higher dividends and higher vol both push the coupon up: they make the put the investor
+sells worth more, and the coupon pays for it.
+
 ## What this does not cover
 
-- **Why ${coupon_pa} and not the 10-14% banks show.** No input is wrong: it is three
-  loosely correlated stocks, BNP's ${bnp_div} dividend, 5 years of historical vol and a
-  60% barrier. Real notes cut the risk with lower barriers, a call level that steps down
-  and more correlated stocks, desks mark correlation above its history because they are
-  short it, and retail margins are bigger once the distributor is paid.
-- **Skew.** My vol is historical and flat. Real markets charge more for downside
-  protection, so the put the investor sells is too cheap here, which on its own would
-  push the coupon up, not down. Local vol or Heston is the next step.
+- **Skew.** My vol is flat. Real markets charge more for downside protection, so the put
+  is too cheap here, and pricing the skew would push the coupon up, not down. Local vol
+  or Heston is the next step.
+- **Implied correlation.** I use 5 years of history. Desks mark correlation above its
+  history because they are short it, which lowers the coupon they can offer.
 - **The bank's spread.** ${spread} is my assumption, not market data.
 - **Hedging.** I measure the bank's risks but do not hedge them. A delta-hedge backtest on
   real prices is the next step.
