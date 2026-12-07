@@ -74,11 +74,11 @@ def correlation_curve(product, mkt) -> dict:
     ax.plot(rhos, p, color=BLUE, linewidth=2)
     ax.axhline(100, color=MUTED, linewidth=1, linestyle="--")
     ax.plot([off.mean()], [market_price], "o", color=ORANGE, markersize=8, markeredgecolor="white", markeredgewidth=2)
-    ax.annotate(f"market matrix (avg {off.mean():.2f}): {market_price:.1f}", (off.mean(), market_price),
+    ax.annotate(f"market correlations (avg {off.mean():.2f}): \u20ac{market_price:.2f}", (off.mean(), market_price),
                 xytext=(10, -18), textcoords="offset points", color=INK, fontsize=9)
-    ax.annotate("issue price 100", (0.0, 100), xytext=(2, 4), textcoords="offset points", color=MUTED, fontsize=9)
+    ax.annotate("issue price \u20ac100", (0.0, 100), xytext=(2, 4), textcoords="offset points", color=MUTED, fontsize=9)
     style(ax, "Note price vs correlation (same coupon, same random numbers)",
-          "uniform pairwise correlation", "price per 100 of notional")
+          "uniform pairwise correlation", "price, \u20ac per \u20ac100 invested")
     fig.tight_layout()
     fig.savefig(FIGURES / "price_vs_correlation.png")
     plt.close(fig)
@@ -92,19 +92,19 @@ def decomposition_chart(d: dict, margin: float) -> None:
     level = 0.0
     for x, (label, v) in enumerate(steps):
         ax.bar(x, v, bottom=level, color=BLUE if v > 0 else ORANGE, width=0.6)
-        ax.annotate(f"{v:+.2f}", (x, max(level, level + v)), xytext=(0, 4), textcoords="offset points",
+        ax.annotate(f"{'+' if v > 0 else '-'}\u20ac{abs(v):.2f}", (x, max(level, level + v)), xytext=(0, 4), textcoords="offset points",
                     ha="center", color=INK, fontsize=9)
         level += v
     for x, (label, v, color) in enumerate([("Note value", level, MUTED), ("Issuer margin", margin, ORANGE)], start=3):
         bottom = 0.0 if label == "Note value" else level
         ax.bar(x, v, bottom=bottom, color=color, width=0.6)
         inside = label == "Note value"
-        ax.annotate(f"{v:.2f}", (x, bottom + v), xytext=(0, -14 if inside else 4), textcoords="offset points",
+        ax.annotate(f"\u20ac{v:.2f}", (x, bottom + v), xytext=(0, -14 if inside else 4), textcoords="offset points",
                     ha="center", color="white" if inside else INK, fontsize=9)
     ax.axhline(100, color=MUTED, linewidth=1, linestyle="--")
-    ax.annotate("issue price 100", (-0.3, 100), xytext=(0, 4), textcoords="offset points", color=MUTED, fontsize=9)
+    ax.annotate("issue price \u20ac100", (-0.3, 100), xytext=(0, 4), textcoords="offset points", color=MUTED, fontsize=9)
     ax.set_xticks(range(5), [l for l, _ in steps] + ["Note value", "Issuer margin"])
-    style(ax, "What the investor's 100 buys", "", "per 100 of notional")
+    style(ax, "What the investor's \u20ac100 buys", "", "\u20ac per \u20ac100 invested")
     ax.set_ylim(0, 135)
     fig.tight_layout()
     fig.savefig(FIGURES / "decomposition.png")
@@ -126,7 +126,7 @@ def convergence(product, mkt) -> dict:
     ax.set_xscale("log")
     ax.legend(frameon=False, labelcolor=INK)
     style(ax, "Monte Carlo estimate and 95% confidence band", "number of paths (log scale)",
-          "price per 100 of notional")
+          "price, \u20ac per \u20ac100 invested")
     fig.tight_layout()
     fig.savefig(FIGURES / "convergence.png")
     plt.close(fig)

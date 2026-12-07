@@ -38,7 +38,7 @@ note and the correlation story disappears.
   is on an observation date, so there is no discretisation error and no daily grid.
 - Correlated shocks by Cholesky: Z = L W with C = L L^T.
 - Variance reduction: antithetic variates, effect measured (variance ratio at equal cost).
-- Market inputs: `scripts/fetch_market.py` downloads 2 years of daily closes and
+- Market inputs: `src/analysis/fetch_market.py` downloads 2 years of daily closes and
   dividends, computes realised vols, correlation matrix and dividend yields, and freezes
   them in `data/market.json` with the snapshot date. The rate and the spread are declared
   inputs with their source. Realised vol stands in for implied vol (no free implied
@@ -47,10 +47,10 @@ note and the correlation story disappears.
 ## Smallest finished thing (v1)
 
 ### M1 - single-asset engine and closed-form tests
-- `phoenix/product.py` (terms), `phoenix/market.py` (inputs), `phoenix/paths.py`
-  (correlated GBM at observation dates, antithetic), `phoenix/pricer.py` (cash flows per
+- `src/phoenix/product.py` (terms), `src/phoenix/market.py` (inputs), `src/phoenix/paths.py`
+  (correlated GBM at observation dates, antithetic), `src/phoenix/pricer.py` (cash flows per
   path, price, standard error, 95% CI, one value per leg).
-- `phoenix/closed_form.py`: BS put, cash-or-nothing digital, European-barrier PDI
+- `src/phoenix/closed_form.py`: BS put, cash-or-nothing digital, European-barrier PDI
   (= put struck at B + (K - B) digital put at B).
 - Tests (pytest), all must pass:
   1. 1 asset, autocall off, coupon 0: price = ZC - PDI, matches closed form within 3 SE.
@@ -64,7 +64,7 @@ note and the correlation story disappears.
 - Shipped when: `pytest` green.
 
 ### M2 - the real note: price, fair coupon, issuer margin
-- `scripts/fetch_market.py` and `data/market.json` (frozen).
+- `src/analysis/fetch_market.py` and `data/market.json` (frozen).
 - Price at a market-like coupon, with CI, and with and without antithetic.
 - Fair coupon: price is linear in c (price = A + c B on the same paths), so the coupon
   that gives price = 100 is solved exactly, as is the coupon for a 2% margin.
@@ -85,7 +85,7 @@ note and the correlation story disappears.
 
 ### M4 - README
 - Product explained with one good and one bad numeric scenario; model and its limits;
-  tables pasted from `results/` by `scripts/run_all.py` (no hand-typed number);
+  tables pasted from `results/` by `src/analysis/run_all.py` (no hand-typed number);
   who is long and short correlation, and why; how to run.
 - Shipped when: `python scripts/run_all.py && pytest` reproduces every README number.
   Then: recruiter-ready, CV bullet offered to the finance session.

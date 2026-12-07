@@ -8,10 +8,15 @@ import risk
 from common import ROOT, load, pct
 
 
+def eur(x: float, digits: int = 2, sign: bool = False) -> str:
+    s = "-" if x < 0 else ("+" if sign else "")
+    return f"{s}\u20ac{abs(x):.{digits}f}"
+
+
 def greeks_table(g: dict) -> str:
-    rows = "| Stock | Delta, per +1% | Vega, per +1 vol point |\n|---|---|---|\n"
+    rows = "| Stock | Delta, per +1% move | Vega, per +1 vol point |\n|---|---|---|\n"
     for name, (d, d_se), (v, v_se) in zip(g["names"], g["delta"], g["vega"]):
-        rows += f"| {name} | {d:+.3f} (+/- {d_se:.3f}) | {v:+.3f} (+/- {v_se:.3f}) |\n"
+        rows += f"| {name} | {eur(d, 3, True)} (+/- {d_se:.3f}) | {eur(v, 3, True)} (+/- {v_se:.3f}) |\n"
     return rows
 
 
@@ -42,17 +47,17 @@ def values() -> dict:
         "asof": m["asof"],
         "coupon_q": pct(p["offered_coupon"]), "coupon_pa": pct(4 * p["offered_coupon"], 1),
         "coupon_raw": f"{p['offered_coupon']:.4f}", "fair_rf_pa": pct(4 * p["fair_coupon_risk_free"], 1),
-        "price": f"{w['price']:.2f}", "price_nc": f"{nc['price']:.2f}", "price_rf": f"{p['price_risk_free']:.2f}",
-        "zc": f"{w['redemption']:.2f}", "cpn": f"{w['coupons']:.2f}", "put": f"{w['put']:.2f}",
-        "zc_nc": f"{nc['redemption']:.2f}", "cpn_nc": f"{nc['coupons']:.2f}", "put_nc": f"{nc['put']:.2f}",
-        "call_value": f"{nc['price'] - w['price']:.2f}",
-        "margin": f"{p['margin_total']:.2f}", "funding": f"{p['funding_part']:.2f}",
-        "structuring": f"{p['margin_total'] - p['funding_part']:.2f}", "spread": pct(p["spread"]),
+        "price": eur(w['price']), "price_nc": eur(nc['price']), "price_rf": eur(p["price_risk_free"]),
+        "zc": eur(w['redemption']), "cpn": eur(w['coupons']), "put": eur(w['put']),
+        "zc_nc": eur(nc['redemption']), "cpn_nc": eur(nc['coupons']), "put_nc": eur(nc['put']),
+        "call_value": eur(nc["price"] - w["price"]),
+        "margin": eur(p["margin_total"]), "funding": eur(p["funding_part"]),
+        "structuring": eur(p["margin_total"] - p["funding_part"]), "spread": pct(p["spread"]),
         "p_loss": pct(p["p_capital_loss"], 1), "avg_loss": f"{p['mean_loss_given_loss']:.0f}",
         "p_call": pct(p["p_called_early"], 1), "life": f"{p['expected_life_years']:.1f}",
         "var_ratio": f"{p['variance_ratio_antithetic']:.2f}",
-        "corr0": f"{c['price'][0]:.2f}", "corr95": f"{c['price'][-1]:.2f}",
-        "corr_sens": f"{g['corr'][0]:+.3f}", "vega_total": f"{-sum(v for v, _ in g['vega']):.2f}",
+        "corr0": eur(c["price"][0]), "corr95": eur(c["price"][-1]),
+        "corr_sens": eur(g["corr"][0], 3, True), "vega_total": eur(-sum(v for v, _ in g["vega"])),
         "bnp_div": pct(m["div_yield"][m["names"].index("BNP Paribas")], 1),
         "greeks_table": greeks_table(g), "inputs_table": inputs_table(m),
         "corr_year_header": " | ".join(f"{m['names'][i]} / {m['names'][j]}" for i, j in pairs),

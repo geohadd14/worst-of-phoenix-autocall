@@ -5,7 +5,7 @@ from pathlib import Path
 import numpy as np
 
 
-@dataclass(frozen=True)
+@dataclass
 class Market:
     vol: np.ndarray
     div: np.ndarray
@@ -16,11 +16,10 @@ class Market:
     names: tuple[str, ...] = ()
 
     def __post_init__(self):
-        object.__setattr__(self, "vol", np.atleast_1d(np.asarray(self.vol, float)))
-        object.__setattr__(self, "div", np.atleast_1d(np.asarray(self.div, float)))
-        object.__setattr__(self, "corr", np.atleast_2d(np.asarray(self.corr, float)))
-        spot = np.ones_like(self.vol) if self.spot is None else np.atleast_1d(np.asarray(self.spot, float))
-        object.__setattr__(self, "spot", spot)
+        self.vol = np.atleast_1d(np.asarray(self.vol, float))
+        self.div = np.atleast_1d(np.asarray(self.div, float))
+        self.corr = np.atleast_2d(np.asarray(self.corr, float))
+        self.spot = np.ones_like(self.vol) if self.spot is None else np.atleast_1d(np.asarray(self.spot, float))
 
     @property
     def n_assets(self) -> int:

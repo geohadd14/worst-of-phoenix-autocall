@@ -4,7 +4,7 @@ from pathlib import Path
 from phoenix.market import Market
 from phoenix.product import Phoenix
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 RESULTS = ROOT / "results"
 FIGURES = ROOT / "figures"
 MC = {"n_paths": 400_000, "seed": 2026}

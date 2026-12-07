@@ -8,7 +8,7 @@ import pandas as pd
 import requests
 import yfinance as yf
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 TICKERS = {"TotalEnergies": "TTE.PA", "BNP Paribas": "BNP.PA", "Airbus": "AIR.PA"}
 ECB_5Y = ("https://data-api.ecb.europa.eu/service/data/YC/"
           "B.U2.EUR.4F.G_N_A.SV_C_YM.SR_5Y?format=csvdata&endPeriod={asof}&lastNObservations=1")
