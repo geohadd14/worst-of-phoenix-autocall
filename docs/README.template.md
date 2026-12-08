@@ -89,16 +89,22 @@ ${sens}
 Higher dividends and higher vol both push the coupon up: they make the put the investor
 sells worth more, and the coupon pays for it.
 
-## What this does not cover
+## What this taught me
 
-- **Skew.** My vol is flat. Real markets charge more for downside protection, so the put
-  is too cheap here, and pricing the skew would push the coupon up, not down. Local vol
-  or Heston is the next step.
-- **Implied correlation.** I use 5 years of history. Desks mark correlation above its
-  history because they are short it, which lowers the coupon they can offer.
-- **The bank's spread.** ${spread} is my assumption, not market data.
-- **Hedging.** I measure the bank's risks but do not hedge them. A delta-hedge backtest on
-  real prices is the next step.
+- A high coupon is never free. The investor is selling a put on the worst of three stocks,
+  and the coupon is the premium for it.
+- Worst-of means the investor is long correlation: the less the stocks move together, the
+  more likely one of them ends below the barrier, so the coupon goes up.
+- The autocall works for the bank. It ends the note when the stocks are doing well, which
+  is exactly when the coupons are easiest to earn.
+- Most of what the bank keeps comes from funding, not from the options. Buying the note is
+  lending to the bank at ${spread} over the risk-free rate (my assumption, not market data).
+
+## Next
+
+Replace the flat historical vol with a Heston model so the skew is priced, then run a
+delta-hedge backtest on real prices to see what it takes for the bank to manage its side
+of the note.
 
 ## How it works
 
@@ -109,10 +115,9 @@ sells worth more, and the coupon pays for it.
   `A + coupon x B` and I solve the coupon directly.
 - ${n_tests} tests check each piece against its Black-Scholes closed form, the worst-of
   against cases where the answer is known (zero correlation, correlation 1), the Greeks,
-  and the two Phoenix scenarios from my structuring course.
+  and two Phoenix scenarios whose cash flows I worked out by hand.
 
-Inputs: [results/inputs.md](results/inputs.md). Course vs market:
-[docs/course-vs-market.md](docs/course-vs-market.md). Pricer in `src/phoenix`, scripts in
+Inputs: [results/inputs.md](results/inputs.md). Pricer in `src/phoenix`, scripts in
 `src/analysis`.
 
 ## Run it

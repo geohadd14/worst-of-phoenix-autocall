@@ -97,11 +97,11 @@ def flows_of(product, worst):
     return (f["redemption"] + f["coupons"] + f["put"])[0]
 
 
-def test_course_phoenix_scenarios():
-    course = Phoenix(times=np.arange(1.0, 6.0), coupon=0.05, autocall_barrier=1.2,
+def test_phoenix_scenarios_by_hand():
+    note = Phoenix(times=np.arange(1.0, 6.0), coupon=0.05, autocall_barrier=1.2,
                      coupon_barrier=0.8, protection_barrier=0.7, put_strike=0.8, memory=False)
-    assert flows_of(course, [0.90, 0.75, 0.65, 0.95, 0.95]) == pytest.approx([5, 0, 0, 5, 105])
-    assert flows_of(course, [0.65] * 5) == pytest.approx([0, 0, 0, 0, 85])
+    assert flows_of(note, [0.90, 0.75, 0.65, 0.95, 0.95]) == pytest.approx([5, 0, 0, 5, 105])
+    assert flows_of(note, [0.65] * 5) == pytest.approx([0, 0, 0, 0, 85])
 
 
 def test_memory_coupon_and_autocall():
